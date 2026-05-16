@@ -1,0 +1,37 @@
+# 個人專案資料（敏感，不上傳）
+project.json
+projects/*.json
+!projects/example-*.json
+
+# 每日報表輸入與產出（含多工程子資料夾）
+daily/*.json
+daily/*.docx
+daily/*/*.json
+daily/*/*.docx
+!daily/example-*.json
+
+# 安裝後產生的本機絕對路徑（setup.ps1 跑過後 SKILL.md / AGENTS.md / 使用說明.md
+# 內的 <PROJECT_PATH> 會被替換成各機器的實際路徑，這些是個人化結果不要 commit）
+# 註：如果你 fork 後想保留乾淨的 placeholder 版本上 GitHub，請在 commit 前還原這三個檔案。
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Word 暫存
+~$*.docx
+
+# 自動產生的 Jinja 填表範本（由 build_template.py 從附表五.docx 生成，不需 commit）
+templates/監造報表_範本.docx
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

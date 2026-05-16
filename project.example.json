@@ -1,0 +1,11 @@
+{
+  "project_name": "（填入工程名稱）",
+  "contract_days": "（填入契約工期天數）",
+  "start_date": "（填入開工日期，例如 115/06/01）",
+  "planned_end_date": "（填入預定完工日期，例如 115/08/30）",
+  "actual_end_date": "",
+  "change_count": "0",
+  "extend_days": "0",
+  "contract_amount_original": "（填入原契約金額，例如 新臺幣 1,900,000 元整）",
+  "contract_amount_changed": ""
+}
