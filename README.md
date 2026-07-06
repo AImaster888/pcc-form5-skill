@@ -21,8 +21,11 @@
 ## 功能
 
 - 🤖 把日報口述／摘要丟給 AI，自動抽欄位、填表、產 docx
+- ✅ 產出後自動逐欄驗證（`verify_report.py`）——AI 驗證通過才回報完成
 - 🗓️ 固定欄位（工程名稱、契約金額、工期）一次設定，每日只問變動內容
 - 🚫 休息日／國定假日一鍵生成（不用回答任何問題）
+- 🛡️ 輸入驗證：key 打錯字、日期民國/西元混寫、進度超界都會被擋下並給修正指引
+- 📋 本週工作表（weekly-progress）：口述「日期＋工項」直接產出週進度 markdown
 - ✍️ 簽章欄保留空白，列印後手簽
 - 🔄 民國年／西元年自動換算
 
@@ -123,8 +126,13 @@ pcc-form5-skill/
 ├── .gitignore
 ├── .github/
 │   └── workflows/test.yml               ← GitHub Actions CI（push 自動跑測試）
-├── SKILL.md                             ← Claude Code skill 定義
-├── AGENTS.md                            ← Codex CLI skill 定義
+├── SKILL.md                             ← Claude Code skill 定義（流程＋路由）
+├── AGENTS.md                            ← Codex CLI 入口（指向 SKILL.md）
+├── docs/                                ← AI session 協議
+│   ├── verification.md                  ← 驗收協議：什麼狀態才能回報完成
+│   ├── judgment.md                      ← 判斷準則：進度%、文字底線、問還是猜
+│   ├── maintenance.md                   ← 維護協議＋資料紅線清單
+│   └── pitfalls.md                      ← 已知陷阱與教訓紀錄
 ├── project.example.json                 ← 工程設定範本（單工程模式）
 ├── project.json                         ← 本機工程設定（gitignored）
 ├── projects/                            ← 多工程模式：每個案子一個 json
@@ -134,9 +142,9 @@ pcc-form5-skill/
 │   └── 監造報表_範本.docx               ← 帶 Jinja 佔位符的填表範本
 ├── scripts/
 │   ├── build_template.py                ← 一次性產生 Jinja 範本
-│   └── fill_report.py                   ← 每日填表執行檔
-├── tests/
-│   └── test_fill_report.py              ← pytest 回歸測試（5 個案例）
+│   ├── fill_report.py                   ← 每日填表執行檔（含輸入驗證）
+│   └── verify_report.py                 ← 產出後逐欄 read-back 驗證
+├── tests/                               ← pytest 回歸測試（自給自足，23 個案例）
 ├── assets/                              ← README 截圖、demo 動畫
 └── daily/
     ├── example-2026-05-17.json          ← 示範輸入（可下載直接測試）
@@ -151,6 +159,7 @@ pcc-form5-skill/
 
 - [使用說明.md](使用說明.md) — 日常使用者操作手冊（JSON 欄位表、休息日、換新工程、常見問題、流程圖）
 - [ARCHITECTURE.md](ARCHITECTURE.md) — 技術架構（給 fork / 維護者：為什麼這樣設計、怎麼擴充欄位、已知限制）
+- [docs/](docs/) — 給 AI session 的協議：[驗收](docs/verification.md)、[判斷準則](docs/judgment.md)、[維護＋資料紅線](docs/maintenance.md)、[陷阱與教訓](docs/pitfalls.md)
 - [CHANGELOG.md](CHANGELOG.md) — 版本變更記錄
 
 ---
@@ -178,7 +187,13 @@ pcc-form5-skill/
 python scripts\fill_report.py daily\example-2026-05-17.json
 ```
 
-應該會在 `daily\` 產出 `監造報表_2026-05-17.docx`。
+應該會在 `daily\` 產出 `監造報表_2026-05-17.docx`。接著可跑逐欄驗證：
+
+```powershell
+python scripts\verify_report.py daily\example-2026-05-17.json
+```
+
+全部 ✓ 且 exit 0 代表產出內容與輸入一致。
 
 ### 自動化測試（pytest）
 
@@ -187,7 +202,9 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-5 個測試案例覆蓋：一般施工日、休息日、section5 預設值、民國年換算、勾選欄狀態。
+23 個測試案例覆蓋：一般施工日、休息日、section5 預設值、民國年換算、勾選欄狀態、
+輸入驗證（key 打錯字、日期範圍、進度數字）、verify_report 的通過/過期/不符路徑。
+測試完全自給自足（假資料寫進 pytest tmp_path），不依賴 repo 內任何設定。
 每次 push 到 GitHub，CI 也會自動跑這些（見 `.github/workflows/test.yml`）。
 
 ---

@@ -25,6 +25,12 @@ jobs:
         run: |
           pip install -r requirements-dev.txt
 
+      # templates/監造報表_範本.docx 是 gitignored 的生成物，CI 要先重建
+      - name: Build Jinja template
+        shell: pwsh
+        run: |
+          python scripts/build_template.py
+
       - name: Initialize project.json from example
         shell: pwsh
         run: |
@@ -35,11 +41,16 @@ jobs:
         run: |
           python -m pytest tests/ -v
 
-      - name: Smoke test - render example daily JSON
+      - name: Smoke test - fill + verify example daily JSON
         shell: pwsh
         run: |
           python scripts/fill_report.py daily/example-2026-05-17.json
           if (-not (Test-Path "daily\監造報表_2026-05-17.docx")) {
             Write-Error "Expected output file not found"
+            exit 1
+          }
+          python scripts/verify_report.py daily/example-2026-05-17.json
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "verify_report failed"
             exit 1
           }
