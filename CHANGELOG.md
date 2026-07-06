@@ -5,6 +5,31 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-07-06
+
+第三版：驗證協議、輸入防呆、AI 制度文件。目標是讓較小的模型長期操作也穩定。
+
+### Added
+
+- **`scripts/verify_report.py`**：產出後逐欄 read-back 驗證（表頭日期/天氣/表報編號、固定欄位、進度%、五大段、勾選框）＋docx 新鮮度檢查＋已填/未填欄位清單。AI 工作流程規定 verify exit 0 才能回報完成
+- **輸入驗證（fill_report.py）**：未知 key 報錯並列出合法清單（防 typo 默默漏填）、日期年份範圍檢查（民國 100–200，擋兩位數年與民國西元混寫）、進度欄 0–100 數字驗證（容忍尾端 %）、`section4_check` 三值限制；所有錯誤訊息含「下一步」指引；exit code 語意化（1 輸入／2 環境／3 缺套件）
+- **`--project` 參數**：fill/verify 可明確指定工程設定檔（測試與特殊情境用）
+- **`docs/` AI 協議四件組**：`verification.md`（驗收與回報標準）、`judgment.md`（進度%與文字品質判斷、正反例）、`maintenance.md`（改動權限分級＋公開 repo 資料紅線）、`pitfalls.md`（常見陷阱與教訓紀錄）
+- **weekly-progress（本週工作表）**：口述「日期＋工項」產出週進度 markdown，不需 Python
+- **測試擴充至 23 條**：完全自給自足（假資料寫進 tmp_path），涵蓋輸入驗證與 verify 各路徑
+
+### Changed
+
+- **SKILL.md 重寫**為「流程＋路由」：0–6 步工作流程（驗證為強制第 5 步）、同日報表覆蓋前先確認、`date` 必填與雲端時區注意、常見錯誤標準處置表；細節指引移入 `docs/`
+- **AGENTS.md 瘦身**為薄檔：指向 SKILL.md＋Codex 環境差異三條（原本整份複製 SKILL.md，必然 drift）
+- 指令範例改正斜線寫法（PowerShell 與 bash 通用）
+- stdout/stderr 改用 `reconfigure` 就地切 UTF-8（修 Windows 錯誤訊息亂碼與雙重包裝問題）
+
+### Fixed
+
+- **CI 缺範本紅燈**：`templates/監造報表_範本.docx` 是 gitignored 生成物，workflow 沒有重建步驟，checkout 後必失敗。補 `build_template.py` 步驟；smoke test 加跑 verify_report
+- 使用說明.md 欄位表補上 `section4_check`／`section4_check_note`；修正「daily 檔案不會被覆蓋」的錯誤描述（同日重跑會覆蓋）
+
 ## [0.2.0] - 2026-05-17
 
 第二版：強化多工程支援、視覺化、文件。
