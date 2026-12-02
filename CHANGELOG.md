@@ -74,7 +74,9 @@
 - 移除觸發詞「工程日報」（避免與廠商「施工日誌」混淆）
 - LICENSE 年份改 `2026-present`
 
-## [0.1.0] - 2026-05-16
+## 0.1.0 - 2026-05-16
+
+> 本 repo 建立前的版本（首個 commit 即 v0.2.0），沒有對應的 tag。
 
 第一版公開釋出。
 
@@ -115,4 +117,3 @@ Claude Code / Codex 觸發詞：
 [0.3.1]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.1
 [0.3.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.0
 [0.2.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.2.0
-[0.1.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.1.0
