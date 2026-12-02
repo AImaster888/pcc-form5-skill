@@ -5,6 +5,13 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-02
+
+### Added
+
+- README 新增〈影片教學（64 秒）〉：YouTube Shorts 連結、封面縮圖（`assets/video-cover.jpg`）、影片時間與文件章節對照表
+- 使用說明.md 開頭加影片連結
+
 ## [0.3.2] - 2026-12-02
 
 ### Added
@@ -129,7 +136,8 @@ Claude Code / Codex 觸發詞：
 
 （不含「工程日報」— 避免和廠商「施工日誌」混淆。）
 
-[Unreleased]: https://github.com/AImaster888/pcc-form5-skill/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/AImaster888/pcc-form5-skill/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.3
 [0.3.2]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.2
 [0.3.1]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.1
 [0.3.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.0
