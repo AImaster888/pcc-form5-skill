@@ -12,8 +12,8 @@
 
 ![預覽](assets/preview.jpg)
 
-> **版本**：v0.3.1（2026-12-02）｜版本歷程見 [CHANGELOG.md](CHANGELOG.md)
-> **平台**：目前僅支援 Windows（PowerShell + Python 3.10+）。
+> **版本**：v0.3.2（2026-12-02）｜版本歷程見 [CHANGELOG.md](CHANGELOG.md)
+> **平台**：兩種用法——①**雲端**：手機、平板、Mac、PC 都能用（Claude App 或瀏覽器開 claude.ai/code），見〈[在工地用手機寫（雲端）](#在工地用手機寫雲端任何裝置)〉；②**裝在自己電腦**：目前只支援 Windows（PowerShell + Python 3.10+）。
 > **授權**：MIT License — 請見 [LICENSE](LICENSE)。
 > **範本來源**：附表五為**行政院公共工程委員會**公開表格（[工程會網站](https://www.pcc.gov.tw/)下載），本專案僅做欄位佔位符化處理。
 
@@ -32,12 +32,12 @@
 
 ---
 
-## 快速安裝（Windows）
+## 快速安裝（Windows 電腦）
 
 ### 1. Clone repo
 
 ```powershell
-git clone https://github.com/<you>/pcc-form5-skill.git C:\path\to\pcc-form5-skill
+git clone https://github.com/AImaster888/pcc-form5-skill.git C:\path\to\pcc-form5-skill
 cd C:\path\to\pcc-form5-skill
 ```
 
@@ -68,7 +68,7 @@ cd C:\path\to\pcc-form5-skill
   "project_name": "OO 室內裝修案",
   "contract_days": "90",
   "start_date": "115/06/01",
-  "planned_end_date": "115/08/30",
+  "planned_end_date": "115/08/29",
   "actual_end_date": "",
   "change_count": "0",
   "extend_days": "0",
@@ -86,6 +86,47 @@ cd C:\path\to\pcc-form5-skill
 **Codex CLI 使用者**：
 1. 在 repo 目錄執行 `codex`（Codex 會自動讀取 `AGENTS.md`）
 2. 輸入「監造報表」即觸發
+
+---
+
+## 在工地用手機寫（雲端，任何裝置）
+
+不用帶電腦：在工地拿手機口述，雲端跑完給你 Word 檔下載，回辦公室再列印、簽名。
+
+**原理**：程式不在你的手機上跑，而是 Claude 的雲端電腦從 GitHub 抓你的 repo 來跑。
+所以手機、平板、Mac、PC 都能用，只要能開 Claude App 的 **Code** 分頁，或用瀏覽器開 claude.ai/code。
+
+**要同時具備四個條件**：
+
+1. 你的工程設定檔已經放在 **GitHub** 上（雲端只讀得到 GitHub 上的東西）
+2. 那個 repo 是**私有**的（裡面有真實工程資料）
+3. Claude 付費方案，並在 Claude Code 連好 GitHub
+4. 工地有網路
+
+> 本 repo 是公開的，**工程設定檔刻意不上傳**（`.gitignore` 擋掉），所以直接用本 repo 在雲端會讀不到你的工程資料。要照下面做一份私有副本。
+
+### 一次性設定
+
+1. **建私有副本**：GitHub 右上角 **+** → **Import repository**，來源填
+   `https://github.com/AImaster888/pcc-form5-skill.git`，可見性選 **Private**。
+   （不要用 Fork：公開 repo 的 Fork 一定是公開的。）
+2. **放工程設定檔**：在你的私有 repo 網頁上 **Add file → Create new file**，檔名 `project.json`，
+   內容照上面〈3. 編輯 project.json〉的格式填，按 Commit。
+   （用網頁新增不受 `.gitignore` 影響；用 git 指令的話要 `git add -f project.json`。）
+3. **確認是私有**：repo 頁面名稱旁邊要顯示 **Private**。之後也一直維持私有。
+
+### 每天使用
+
+1. 手機開 Claude App → **Code** → 選你的私有 repo
+2. 口述當日內容（例如「監造報表，5/19，上下午都晴……」），照 AI 追問回答
+3. 第一次跑會先安裝套件（`pip install`），等它跑完
+4. 產出後點 App 給的下載連結，把 docx 存到手機；回辦公室列印、簽名
+
+**注意**：
+
+- 雲端主機時區不是台灣，AI 會先跟你確認日期，照實回答即可
+- 雲端每次都是全新環境，產出的檔案不會自動存回你的電腦，**記得下載**
+- 改了工程設定（例如契約變更後金額），要改 GitHub 上那份，雲端才看得到
 
 ---
 
