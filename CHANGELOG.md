@@ -5,6 +5,22 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-02
+
+### Added
+
+- README〈在工地用手機寫（雲端，任何裝置）〉：說明雲端用法（手機、平板、Mac、PC 皆可）、四個前提、用 Import repository 建私有副本、放工程設定檔、每天使用步驟與注意事項
+- 使用說明.md 新增「方法 A2：在工地用手機」
+
+### Changed
+
+- 平台說明改為兩種用法：雲端任何裝置可用；裝在自己電腦目前只支援 Windows
+
+### Fixed
+
+- README 範例 `project.json`：115/06/01 開工、工期 90 天，預定完工日應為 115/08/29（原寫 08/30）
+- README clone 網址 `<you>` 占位符改為實際網址
+
 ## [0.3.1] - 2026-12-02
 
 拍教學影片前的文件校正，程式行為不變。
@@ -113,7 +129,8 @@ Claude Code / Codex 觸發詞：
 
 （不含「工程日報」— 避免和廠商「施工日誌」混淆。）
 
-[Unreleased]: https://github.com/AImaster888/pcc-form5-skill/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/AImaster888/pcc-form5-skill/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.2
 [0.3.1]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.1
 [0.3.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.0
 [0.2.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.2.0
