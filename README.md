@@ -1,6 +1,6 @@
 # 公共工程監造報表自動填表 (pcc-form5-skill)
 
-![CI](https://img.shields.io/github/actions/workflow/status/<user>/pcc-form5-skill/test.yml?branch=main&label=tests)
+![CI](https://img.shields.io/github/actions/workflow/status/AImaster888/pcc-form5-skill/test.yml?branch=main&label=tests)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
@@ -12,6 +12,7 @@
 
 ![預覽](assets/preview.jpg)
 
+> **版本**：v0.3.1（2026-12-02）｜版本歷程見 [CHANGELOG.md](CHANGELOG.md)
 > **平台**：目前僅支援 Windows（PowerShell + Python 3.10+）。
 > **授權**：MIT License — 請見 [LICENSE](LICENSE)。
 > **範本來源**：附表五為**行政院公共工程委員會**公開表格（[工程會網站](https://www.pcc.gov.tw/)下載），本專案僅做欄位佔位符化處理。

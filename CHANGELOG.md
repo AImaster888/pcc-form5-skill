@@ -5,6 +5,22 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+
+拍教學影片前的文件校正，程式行為不變。
+
+### Fixed
+
+- **SKILL.md 範例違反「不可編造」**：使用者只說「磁磚 200 片進場合格」，範例卻寫成「CNS 標章合格」→ 改為「查驗合格」
+- **使用說明.md 安裝方式**：原本叫人手動複製 SKILL.md（`<PROJECT_PATH>` 不會被替換，技能找不到腳本）→ 改為執行 `setup.ps1`；刪除「SKILL.md 與 AGENTS.md 內容等價」的過時說法
+- **`projects/example-project.json` 預定完工日**：115/06/01 開工、工期 120 天，依「開工日＋工期−1 天」應為 115/09/28（原寫 09/30）
+- **`<user>` 占位符**：README CI 徽章、AGENTS.md clone 網址、CHANGELOG 連結改為實際帳號
+- **`.gitignore` 補 `weekly/`**：本週工作表含真實工程內容，避免誤 commit 到公開 repo
+
+### Added
+
+- README、使用說明標示版本號與日期
+
 ## [0.3.0] - 2026-07-06
 
 第三版：驗證協議、輸入防呆、AI 制度文件。目標是讓較小的模型長期操作也穩定。
@@ -95,6 +111,8 @@ Claude Code / Codex 觸發詞：
 
 （不含「工程日報」— 避免和廠商「施工日誌」混淆。）
 
-[Unreleased]: https://github.com/<user>/pcc-form5-skill/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/<user>/pcc-form5-skill/releases/tag/v0.2.0
-[0.1.0]: https://github.com/<user>/pcc-form5-skill/releases/tag/v0.1.0
+[Unreleased]: https://github.com/AImaster888/pcc-form5-skill/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.1
+[0.3.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.3.0
+[0.2.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.2.0
+[0.1.0]: https://github.com/AImaster888/pcc-form5-skill/releases/tag/v0.1.0
