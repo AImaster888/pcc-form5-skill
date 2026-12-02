@@ -29,7 +29,7 @@
 ## 安裝（Codex）
 
 ```powershell
-git clone https://github.com/<user>/pcc-form5-skill.git
+git clone https://github.com/AImaster888/pcc-form5-skill.git
 cd pcc-form5-skill
 .\setup.ps1   # 裝依賴＋初始化 project.json＋重建範本；Codex 不需要 skill 註冊步驟
 codex

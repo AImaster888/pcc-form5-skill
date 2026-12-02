@@ -10,6 +10,9 @@ daily/*/*.json
 daily/*/*.docx
 !daily/example-*.json
 
+# 本週工作表（含真實工程內容）
+weekly/
+
 # 安裝後產生的本機絕對路徑（setup.ps1 跑過後 SKILL.md / AGENTS.md / 使用說明.md
 # 內的 <PROJECT_PATH> 會被替換成各機器的實際路徑，這些是個人化結果不要 commit）
 # 註：如果你 fork 後想保留乾淨的 placeholder 版本上 GitHub，請在 commit 前還原這三個檔案。
