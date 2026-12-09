@@ -96,3 +96,35 @@ def test_verify_lists_siblings(tmp_path):
     assert "監造報表_2026-06-01.docx" in result.stdout
     assert "監造報表_2026-06-02.docx" in result.stdout
     assert "← 本次" in result.stdout
+
+
+def test_verify_checks_latest_version(tmp_path):
+    """同一天有 _v2 → 驗最新版（內容是合併後的），而不是舊的第一版。"""
+    daily, project = make_env(tmp_path, DAILY_SAMPLE)
+    run_fill_ok(daily, project)
+    merged = dict(DAILY_SAMPLE, section1="1. 拆除\n2. 清運\n3. 下午補：放樣")
+    write_json(daily, merged)
+    out2 = run_fill_ok(daily, project)
+    assert out2.name.endswith("_v2.docx")
+    result = run_verify(daily, project)
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
+    assert f"驗證 {out2.name}" in result.stdout
+
+
+def test_force_overwrites_latest_and_verify_passes(tmp_path):
+    """已有 _v2 時 --force → 覆蓋 _v2（不動原檔），驗證也驗 _v2 並通過。"""
+    daily, project = make_env(tmp_path, DAILY_SAMPLE)
+    first = run_fill_ok(daily, project)
+    run_fill_ok(daily, project)
+    write_json(daily, dict(DAILY_SAMPLE, section5="收工更正"))
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "fill_report.py"), str(daily),
+         "--project", str(project), "--force"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip().endswith("_v2.docx")
+    assert not first.with_name("監造報表_2026-06-01_v3.docx").exists()
+    result = run_verify(daily, project)
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
+    assert "_v2.docx" in result.stdout

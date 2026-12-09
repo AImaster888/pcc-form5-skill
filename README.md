@@ -14,7 +14,7 @@
 
 > 🎬 **一分鐘影片教學**：[講一段話，AI 幫你填好附表五](https://youtube.com/shorts/iTg5abx_8jg)（見〈[影片教學](#影片教學64-秒)〉）
 
-> **版本**：v0.3.4（2026-12-08）｜版本歷程見 [CHANGELOG.md](CHANGELOG.md)
+> **版本**：v0.4.0（2026-12-09）｜版本歷程見 [CHANGELOG.md](CHANGELOG.md)
 > **平台**：兩種用法——①**雲端**：手機、平板、Mac、PC 都能用（Claude App 或瀏覽器開 claude.ai/code），見〈[在工地用手機寫（雲端）](#在工地用手機寫雲端任何裝置)〉；②**裝在自己電腦**：目前只支援 Windows（PowerShell + Python 3.10+）。
 > **授權**：MIT License — 請見 [LICENSE](LICENSE)。
 > **範本來源**：附表五為**行政院公共工程委員會**公開表格，本專案僅做欄位佔位符化處理。
@@ -47,6 +47,7 @@
 ## 功能
 
 - 🤖 把日報口述／摘要丟給 AI，自動抽欄位、填表、產 docx
+- 🕘 一天分次講：早上、中午、下午隨時口述，AI 併成同一天一份；同一天重產另存 `_v2`、`_v3`，收工那份就是最終版，舊版保留
 - ✅ 產出後自動逐欄驗證（`verify_report.py`）——AI 驗證通過才回報完成
 - 🗓️ 固定欄位（工程名稱、契約金額、工期）一次設定，每日只問變動內容
 - 🚫 休息日／國定假日一鍵生成（不用回答任何問題）
@@ -269,8 +270,9 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-23 個測試案例覆蓋：一般施工日、休息日、section5 預設值、民國年換算、勾選欄狀態、
-輸入驗證（key 打錯字、日期範圍、進度數字）、verify_report 的通過/過期/不符路徑。
+28 個測試案例覆蓋：一般施工日、休息日、section5 預設值、民國年換算、勾選欄狀態、
+輸入驗證（key 打錯字、日期範圍、進度數字）、同一天另存 `_vN`／`--force` 覆蓋、
+verify_report 的通過/過期/不符/驗最新版路徑。
 測試完全自給自足（假資料寫進 pytest tmp_path），不依賴 repo 內任何設定。
 每次 push 到 GitHub，CI 也會自動跑這些（見 `.github/workflows/test.yml`）。
 

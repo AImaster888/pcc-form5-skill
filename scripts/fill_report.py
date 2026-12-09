@@ -2,7 +2,7 @@
 """產出當日監造報表。
 
 用法：
-    python fill_report.py <daily.json> [--project <project.json>]
+    python fill_report.py <daily.json> [--project <project.json>] [--force]
 
 daily.json 內含當日變動欄位（天氣、進度、五大段落等）。
 固定欄位由工程設定檔提供，daily 同名欄位可覆寫。工程設定檔的決定順序：
@@ -11,6 +11,8 @@ daily.json 內含當日變動欄位（天氣、進度、五大段落等）。
     3. 其他 → 用 repo 根目錄 project.json（單工程舊模式）
 
 輸出 docx 到 daily 檔同一個資料夾，檔名「監造報表_YYYY-MM-DD.docx」（西元）。
+同一天已有就接在最大號之後存成 _v2、_v3…（舊版保留，號碼越大越新）；--force 覆蓋當天最新那一版、不另存。
+（一天分次講、收工再產最終版用；先寫暫存檔，成功才放到正式檔名。）
 
 Exit code 約定（給呼叫端／AI 判斷下一步用）：
     0 = 成功（最後一行 stdout 是「OK -> <輸出路徑>」）
@@ -18,7 +20,7 @@ Exit code 約定（給呼叫端／AI 判斷下一步用）：
     2 = 環境／檔案問題 → 依錯誤訊息處置（關 Word、補設定檔等）後重跑
     3 = 缺 Python 套件 → pip install -r requirements.txt 後重跑
 """
-import sys, json, re, argparse
+import os, sys, json, re, argparse, tempfile
 from datetime import date
 from pathlib import Path
 
@@ -206,6 +208,50 @@ def validate_daily(daily, daily_path):
     return warnings
 
 
+def versioned(out, n):
+    """第 n 版的檔名：1 = 原檔名，2 以上加 _vN。"""
+    return out if n == 1 else out.with_name(f"{out.stem}_v{n}{out.suffix}")
+
+
+def existing_versions(out):
+    """同資料夾已存在的版本，[(版號, 實際路徑)] 依版號排序（原檔名算 1；保留實際大小寫）。"""
+    pat = re.compile(re.escape(out.stem) + r"(?:_v(\d+))?" + re.escape(out.suffix), re.IGNORECASE)
+    if not out.parent.exists():
+        return []
+    return sorted((int(m.group(1) or 1), p) for p in out.parent.iterdir() for m in [pat.fullmatch(p.name)] if m)
+
+
+def latest_version(out):
+    """最新版（號碼最大）的實際路徑；一版都沒有回傳 None。供 verify_report.py 用。"""
+    found = existing_versions(out)
+    return found[-1][1] if found else None
+
+
+def publish(tmp, out, force):
+    """把暫存檔放到正式檔名，回傳實際路徑。
+    force：覆蓋當天最新那一版（沒有就是原檔名），其他舊版不動；否則接在最大號之後另存，不覆蓋任何檔。"""
+    found = existing_versions(out)
+    if force:
+        target = found[-1][1] if found else out
+        os.replace(tmp, target)
+        return target
+    n = (found[-1][0] + 1) if found else 1
+    while True:
+        path = versioned(out, n)
+        try:
+            os.link(tmp, path)  # 目標已存在就 FileExistsError，不會覆蓋
+            return path
+        except FileExistsError:
+            n += 1
+        except OSError:  # 不支援硬連結的檔案系統：改用獨佔建立
+            try:
+                with open(path, "xb") as f:
+                    f.write(tmp.read_bytes())
+                return path
+            except FileExistsError:
+                n += 1
+
+
 def resolve_project_cfg(daily_path, project_arg):
     """決定工程設定檔路徑。優先序：--project > daily/<id>/ 子資料夾 > 根目錄 project.json。"""
     if project_arg:
@@ -283,6 +329,8 @@ def main():
     ap = argparse.ArgumentParser(description="產出當日監造報表 docx")
     ap.add_argument("daily_json", help="當日欄位 JSON 檔路徑")
     ap.add_argument("--project", help="工程設定 JSON 路徑（不給則自動偵測）")
+    ap.add_argument("--force", action="store_true",
+                    help="覆蓋當天最新那一版，不另存新版（使用者明確要求才加；更早的舊版不刪）")
     args = ap.parse_args()
 
     daily_path = Path(args.daily_json).resolve()
@@ -317,8 +365,12 @@ def main():
         )
     doc = DocxTemplate(str(TEMPLATE))
     doc.render(ctx)
+    fd, tmp_name = tempfile.mkstemp(prefix=".監造報表_", suffix=".docx", dir=out_dir)
+    os.close(fd)
+    tmp = Path(tmp_name)
     try:
-        doc.save(str(out_path))
+        doc.save(str(tmp))
+        final = publish(tmp, out_path, args.force)
     except PermissionError:
         fail(
             f"錯誤：無法寫入 {out_path.name}。\n"
@@ -326,7 +378,16 @@ def main():
             f"下一步：請使用者關閉該 Word 視窗後重跑。完整路徑：{out_path}",
             2,
         )
-    print(f"OK -> {out_path}")
+    finally:
+        try:
+            tmp.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            print(f"注意：暫存檔 {tmp} 刪不掉（{e}），可以手動刪除。", file=sys.stderr)
+    if final != out_path:
+        print(f"同一天已有 {out_path.name}，這次另存為新版 {final.name}（舊版保留）。")
+    print(f"OK -> {final}")
 
 
 if __name__ == "__main__":

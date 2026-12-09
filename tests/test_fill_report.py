@@ -326,3 +326,44 @@ def test_signature_ignored_with_warning(tmp_path):
     result = run_fill(daily, project)
     assert result.returncode == 0
     assert "signature" in result.stdout
+
+
+# ─── 一天分次講：同一天重產另存新版 ───
+
+
+def test_same_day_saves_new_version(tmp_path):
+    """同一天再產一次 → 存成 _v2，原檔保留；再一次 → _v3。"""
+    daily, project = make_env(tmp_path, {"date": "2026-06-01", "section1": "早上：拆除"})
+    first = run_fill_ok(daily, project)
+    write_json(daily, {"date": "2026-06-01", "section1": "早上：拆除\n下午：清運"})
+    second = run_fill_ok(daily, project)
+    third = run_fill_ok(daily, project)
+    assert first.name == "監造報表_2026-06-01.docx"
+    assert second.name == "監造報表_2026-06-01_v2.docx"
+    assert third.name == "監造報表_2026-06-01_v3.docx"
+    assert "清運" not in cell_text(Document(str(first)), 5)
+    assert "清運" in cell_text(Document(str(second)), 5)
+    assert not list(first.parent.glob(".監造報表_*")), "暫存檔沒清掉"
+
+
+def test_version_continues_after_gap(tmp_path):
+    """刪掉的號碼不補：有 v1、v3 → 下一版是 v4。"""
+    daily, project = make_env(tmp_path, {"date": "2026-06-01"})
+    first = run_fill_ok(daily, project)
+    shutil.copy(first, first.with_name("監造報表_2026-06-01_v3.docx"))
+    assert run_fill_ok(daily, project).name == "監造報表_2026-06-01_v4.docx"
+
+
+def test_force_overwrites(tmp_path):
+    """--force → 覆蓋原檔，不另存。"""
+    daily, project = make_env(tmp_path, {"date": "2026-06-01", "section1": "舊"})
+    first = run_fill_ok(daily, project)
+    write_json(daily, {"date": "2026-06-01", "section1": "新內容"})
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), str(daily), "--project", str(project), "--force"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip().splitlines()[-1] == f"OK -> {first}"
+    assert "新內容" in cell_text(Document(str(first)), 5)
+    assert not first.with_name("監造報表_2026-06-01_v2.docx").exists()

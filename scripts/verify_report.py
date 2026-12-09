@@ -9,6 +9,7 @@ fill_report.py 跑完後**必須**接著跑本腳本；「fill_report 沒報錯�
     1. 每一項欄位比對結果（✓/✗）
     2. 已填／未填欄位清單（未填的提醒使用者列印後手寫）
     3. 同資料夾既有報表日期（供日期連續性人工檢查）
+同一天有多版（_v2、_v3…）時，驗號碼最大的那一版。
 
 Exit code：
     0 = 驗證通過（此時才可以向使用者回報「已完成」）
@@ -38,7 +39,7 @@ except ImportError:
 # 與 fill_report.py 同資料夾，直接 import 共用邏輯
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fill_report import (  # noqa: E402
-    build_context, load_json, resolve_project_cfg, validate_daily,
+    build_context, latest_version, load_json, resolve_project_cfg, validate_daily,
 )
 
 # 使用者實際要填的每日欄位（用於已填／未填清單）
@@ -82,10 +83,12 @@ def main():
         print(f"錯誤：{e}", file=sys.stderr)
         sys.exit(1)
 
-    out_path = daily_path.parent / f"監造報表_{fname_date}.docx"
-    if not out_path.exists():
+    base_path = daily_path.parent / f"監造報表_{fname_date}.docx"
+    # 一天可能有多版（_v2、_v3…），驗號碼最大的那一版（＝最新產出的）
+    out_path = latest_version(base_path)
+    if out_path is None:
         print(
-            f"錯誤：找不到 {out_path}\n"
+            f"錯誤：找不到 {base_path}\n"
             "下一步：先執行 python scripts/fill_report.py 產出報表，再跑本驗證。",
             file=sys.stderr,
         )
